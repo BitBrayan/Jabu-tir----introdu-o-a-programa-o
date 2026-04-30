@@ -1,5 +1,23 @@
 #include <SFML/Graphics.hpp>
+#include <iostream>
+#include <fstream>
 #include "Player.h"
+#include "Floor.h"
+
+// Função para resolver o caminho do arquivo, verificando o diretório atual e o diretório pai
+static std::string resolveAssetPath(const std::string& filename)
+{
+    std::ifstream file(filename);
+    if (file.good())
+        return filename;
+
+    std::string parentPath = "../" + filename;
+    std::ifstream parentFile(parentPath);
+    if (parentFile.good())
+        return parentPath;
+
+    return filename;
+}
 
 int main(){
 
@@ -11,11 +29,33 @@ int main(){
     sf::View view(sf::FloatRect(0, 0, 1024, 768));
     window.setView(view);
 
+    // Configurar o chão
+    Floor floor(64);  // tiles de 64x64 pixels
+    std::string floorPath = resolveAssetPath("floor.png");
+    if (floor.loadTexture(floorPath))
+    {
+        std::cout << "Floor texture loaded successfully: " << floorPath << std::endl;
+    }
+    else
+    {
+        std::cout << "Failed to load floor texture: " << floorPath << std::endl;
+    }
+    floor.setupTiles(1024, 768);
+
+ // Configurar o jogador
+
     Player player;
-    player.loadTexture("player.png");
+    std::string playerPath = resolveAssetPath("player.png");
+    if (!player.loadTexture(playerPath))
+    {
+        std::cout << "Failed to load player texture: " << playerPath << std::endl;
+    }
+
+    // Relógio para controlar o tempo entre os movimentos do jogador
 
     sf::Clock clock;
 
+    // Loop principal do jogo
     while (window.isOpen())
     {
         float deltaTime = clock.restart().asSeconds();
@@ -45,6 +85,7 @@ int main(){
         player.handleInput(deltaTime, window);
 
         window.clear(sf::Color::Black);
+        floor.draw(window);
         player.draw(window);
         window.display();
     }

@@ -120,3 +120,4 @@ void Player::keepInsideWindow(const sf::RenderWindow& window)
     else
         shape.setPosition(position);
 }
+
